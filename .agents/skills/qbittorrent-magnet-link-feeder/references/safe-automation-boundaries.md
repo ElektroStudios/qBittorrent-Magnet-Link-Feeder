@@ -1,0 +1,10 @@
+# Mandatory safety and isolation boundaries
+
+Read this before any implementation, test, debugging or runtime verification.
+
+- This is a local, user-authorized desktop automation utility, not a scraper, download engine or qBittorrent Web API client. Use only material the user is authorized to transfer. Do not add scraping, access-control circumvention, unattended acceptance of unrelated dialogs or hidden automation.
+- Never run Program.Main, run.cmd, BlockInput, SendKeys, keybd_event, foreground manipulation or real torrent import as ordinary tests. Never use the user's actual clipboard, download directories, qBittorrent session or existing queued transfers as fixtures.
+- Use synthetic magnet strings, temporary directories and fakes for clock, window enumeration, focus, input and clipboard. A separate opt-in interactive Windows VM with snapshot, dedicated test process/windows, isolated clipboard/session, no real transfers and explicit user approval is required for live automation checks.
+- Safety takes priority over completing a batch: stop when window ownership, identity, foreground, expected control or dialog state is uncertain. Do not blindly press Enter on unexpected UI. Confirm success through observable state; key dispatch is not confirmation.
+- Input suppression must be short, explicitly authorized and recoverable. Do not expand its scope, suppress OS emergency escape, force elevation or hold input while waiting for unrelated work. Acquire/release on the same thread, check native results, release in Finally, and ensure terminal errors reach cleanup before process exit. Do not claim that Ctrl+Alt+Del terminates the application; it is an OS escape from input blocking, not an application cancellation protocol.
+- Preserve user-controlled state: clipboard, keyboard toggle state and unrelated windows/processes. Design cleanup and reporting for errors and partial batches; never delete existing torrents or files to compensate for an automation failure. Distinguish current behavior from desired safe invariants; current code does not provide all these guarantees.

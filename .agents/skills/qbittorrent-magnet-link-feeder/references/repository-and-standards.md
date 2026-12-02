@@ -1,0 +1,17 @@
+# Repository baseline and architecture
+
+Inspected revision: `d8d627ed779d6ff076187f52376078eaf4281a15` on main, 30 commits. Source baseline: v1.1.0.0. Recheck actual source before applying these facts to a later revision.
+
+- `Source/qBittorrent Magnet Link Feeder.slnx` contains a classic VB.NET console Exe and an SDK-style test project. Both target .NET Framework 4.8. The executable is `qBittorrent_Magnet_Link_Feeder.exe`, startup object `Program`, empty root namespace, AnyCPU. Debug explicitly disables Prefer32Bit; Release does not explicitly declare it. Verify the actual binary before making architecture claims.
+- Main project has framework references System, System.Core, System.Drawing and System.Windows.Forms, no PackageReference or packages.config; no direct System.Resources.Extensions reference. Do not introduce it or migrate the project format as incidental work. Sonar passes GenerateResourceUsePreserializedResources=false; this is a build argument, not proof of a package migration.
+- Test assembly/root namespace `qBittorrent_Magnet_Link_Feeder.Tests`, SDK-style net48, AnyCPU, aggregate MSTest 4.5.2 PackageReference, direct ProjectReference to the application. Preserve matching InternalsVisibleTo. Do not replace MSTest with xUnit by default.
+- Main project sets Strict On, Explicit On, Infer On globally; hand-written files use Infer Off. Preserve local strict options and generated file conventions. Explicit Compile Include entries are needed for new application sources; tests are SDK-discovered.
+- `Program.vb`: STA entry point, console banner/argument validation, confirmation, sorted file batch, process discovery, coordination and exit reporting. Not a WinForms application despite using WinForms Clipboard and SendKeys.
+- `Helpers/Automation Helper.vb`: clipboard count wrapper, pure CountMagnetLinks, window enumeration, dialog polling, duplicate-dialog handling, input batches and foreground handling.
+- `Helpers/Path Helper.vb`: pure name/path normalization and BuildTargetDirPath; constructs strings, does not create directories or transfer files.
+- `AppGlobals.vb`: repository URL, Qt class, process/title prefixes, magnet prefix, localized duplicate dialog titles. `Win32/NativeMethods.vb` and `Win32/Win32.vb`: native declarations, callback and constants.
+- `DevCase/ComparerResult.vb` and `DevCase/StringNaturalComparer.vb`: embedded standalone helpers under Global.DevCase.Runtime.TypeComparers; no dependency on the full DevCase library. Preserve natural ordering and the existing public comparer API.
+- `run.cmd` is copied to output; passes a quoted absolute directory argument to the executable beside the script and pauses after exit. Preserve the separation between wrapper pause and Release CLI termination.
+- `app.manifest` currently requests asInvoker with uiAccess=true, Windows 10 compatibility, dpiAware=false, longPathAware=true. Treat launch/signing/install-location requirements and DPI/long-path support as matters to verify, not guarantees. Never weaken OS input/security restrictions or request elevation merely to make tests pass.
+- README documents testing only with qBittorrent 5.0.x, although requirements say 5.x. It requires the add-torrent confirmation UI setting shown in Images/requisite1.png. Do not claim compatibility with arbitrary Qt builds, languages or qBittorrent versions.
+- The 18 VB source files use UTF-8 BOM and CRLF. Preserve exact existing encoding and paths including spaces. General conventions apply, with project-specific exceptions above.
