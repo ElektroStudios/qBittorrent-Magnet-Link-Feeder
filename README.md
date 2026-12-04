@@ -170,6 +170,7 @@ This work is distributed for educational purposes and without any profit motive.
 This work relies on the following technologies, libraries or resources: 
 
  - [.NET Framework](https://dotnet.microsoft.com/en-us/download/dotnet-framework)
+ - [qBittorrent](https://github.com/qbittorrent/qBittorrent) — the BitTorrent client developed by the qBittorrent team and contributors, whose user interface this independent utility automates.
 
 ## ⚠️ Disclaimer
 
